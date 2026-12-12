@@ -1,4 +1,4 @@
-const { snippet } = require("../textUtils");
+const { snippet, hasVisibleText } = require("../textUtils");
 
 describe("snippet", () => {
   it("strips HTML tags", () => {
@@ -29,5 +29,19 @@ describe("snippet", () => {
     expect(snippet("")).toBe("");
     expect(snippet(null)).toBe("");
     expect(snippet(undefined)).toBe("");
+  });
+});
+
+describe("hasVisibleText", () => {
+  it("treats tags, spaces and &nbsp; on their own as blank", () => {
+    expect(hasVisibleText("")).toBe(false);
+    expect(hasVisibleText(null)).toBe(false);
+    expect(hasVisibleText("   ")).toBe(false);
+    expect(hasVisibleText("<p>&nbsp;</p>")).toBe(false);
+    expect(hasVisibleText("<div>&nbsp; &#160;</div><br>")).toBe(false);
+  });
+
+  it("finds real text inside markup", () => {
+    expect(hasVisibleText("<p>Some&nbsp;details</p>")).toBe(true);
   });
 });

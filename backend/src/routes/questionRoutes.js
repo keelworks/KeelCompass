@@ -1,6 +1,7 @@
 const express = require("express");
 const { body, param, query } = require("express-validator");
 const { handleValidationErrors } = require("../utils/validationUtils");
+const { hasVisibleText } = require("../utils/textUtils");
 const isUser = require("../middlewares/isUser");
 const isFacilitator = require("../middlewares/isFacilitator");
 const upload = require("../utils/multerConfig");
@@ -24,14 +25,16 @@ const getQuestionByIdValidation = [
 const createQuestionValidation = [
   body("categoryIds").optional().isString().withMessage("Invalid category IDs.").bail(),
   body("title").notEmpty().withMessage("Title is required").bail().isString().withMessage("Invalid title"),
-  body("description").notEmpty().withMessage("Description is required").bail().isString().withMessage("Invalid description"),
+  body("description").notEmpty().withMessage("Description is required").bail().isString().withMessage("Invalid description").bail()
+    .custom(hasVisibleText).withMessage("Description is required"),
   body("tags").optional().isString().withMessage("Invalid tags.").bail(),
   handleValidationErrors,
 ];
 
 const updateQuestionValidation = [
   body("title").notEmpty().withMessage("Title is required.").bail().isString().withMessage("Invalid title."),
-  body("description").notEmpty().withMessage("Description is required.").bail().isString().withMessage("Invalid description."),
+  body("description").notEmpty().withMessage("Description is required.").bail().isString().withMessage("Invalid description.").bail()
+    .custom(hasVisibleText).withMessage("Description is required."),
   body("categoryIds").optional().isString().withMessage("Invalid category IDs.").bail(),
   body("tags").optional().isString().withMessage("Invalid tags.").bail(),
   handleValidationErrors,

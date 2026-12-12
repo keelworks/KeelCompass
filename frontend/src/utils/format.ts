@@ -27,3 +27,9 @@ export function formatDate(dateString: string | Date): string {
 export function capitalizeWords(value: string): string {
   return value.replace(/\b\w/g, (c) => c.toUpperCase());
 }
+
+// true when there's real text left after dropping tags and &nbsp; - an
+// "empty" rich text box with spaces typed in still holds "&nbsp;"
+export function hasVisibleText(html: string): boolean {
+  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/gi, " ").trim().length > 0;
+}

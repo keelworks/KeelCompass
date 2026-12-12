@@ -31,6 +31,7 @@ import MentionOverlay from "../components/ui/MentionOverlay";
 import RichContent from "../components/ui/RichContent";
 import PostPreviewModal from "../components/ui/PostPreviewModal";
 import { getErrorMessage } from "../utils/getErrorMessage";
+import { hasVisibleText } from "../utils/format";
 import { usePageTitle } from "../utils/usePageTitle";
 
 const SPACING = { sectionY: 48, labelGap: 16, helperGap: 16 };
@@ -407,8 +408,7 @@ function QuestionCreate({
     const descriptionHtml = useMarkdown
       ? (marked.parse(markdownText, { async: false }) as string)
       : description || descriptionEditableRef.current?.innerHTML || "";
-    const descriptionText = descriptionHtml.replace(/<[^>]*>/g, "").trim();
-    if (!descriptionText) {
+    if (!hasVisibleText(descriptionHtml)) {
       setDescriptionError("Description is required. Add some details for your question.");
       descriptionEditableRef.current?.focus();
       return;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatDate, formatDateTime, capitalizeWords } from "../format";
+import { formatDate, formatDateTime, capitalizeWords, hasVisibleText } from "../format";
 
 describe("formatDate", () => {
   it("formats a date as 'Mon D, YYYY'", () => {
@@ -36,5 +36,18 @@ describe("capitalizeWords", () => {
 
   it("handles an empty string", () => {
     expect(capitalizeWords("")).toBe("");
+  });
+});
+
+describe("hasVisibleText", () => {
+  it("treats tags, spaces and &nbsp; on their own as blank", () => {
+    expect(hasVisibleText("")).toBe(false);
+    expect(hasVisibleText("   ")).toBe(false);
+    expect(hasVisibleText("<p>&nbsp;</p>")).toBe(false);
+    expect(hasVisibleText("<div>&nbsp; &#160;</div><br>")).toBe(false);
+  });
+
+  it("finds real text inside markup", () => {
+    expect(hasVisibleText("<p>Some&nbsp;details</p>")).toBe(true);
   });
 });
