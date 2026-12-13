@@ -7,4 +7,9 @@ const snippet = (html, maxLen = 80) => {
   return `${plain.slice(0, maxLen).trimEnd()}...`;
 };
 
-module.exports = { snippet };
+// true when there's real text left after dropping tags and &nbsp; - an
+// "empty" rich text box with spaces typed in still sends "<p>&nbsp;</p>"
+const hasVisibleText = (html) =>
+  (html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;/gi, " ").trim().length > 0;
+
+module.exports = { snippet, hasVisibleText };

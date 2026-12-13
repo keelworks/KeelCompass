@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import RichContent from "./RichContent";
 import { useModalA11y } from "../../utils/useModalA11y";
 import type { Theme } from "../../utils/theme";
+import { hasVisibleText } from "../../utils/format";
 
 interface PostPreviewModalProps {
   isOpen: boolean;
@@ -78,7 +79,7 @@ function PostPreviewModal({ isOpen, onClose, title, html, initialTheme }: PostPr
             <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-3 break-words">
               {title || <span className="italic text-gray-400 dark:text-gray-500">Untitled question</span>}
             </h3>
-            {html.replace(/<[^>]*>/g, "").trim() ? (
+            {hasVisibleText(html) ? (
               <RichContent html={html} className="post-content text-sm text-gray-700 dark:text-gray-300 [overflow-wrap:anywhere]" />
             ) : (
               <p className="text-sm italic text-gray-400 dark:text-gray-500">Nothing written yet.</p>
