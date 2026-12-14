@@ -27,7 +27,6 @@ import { getAllCategories, getKnownTags, getSimilarQuestions } from "../utils/st
 import { useTheme } from "../utils/theme";
 import { useMentionAutocomplete } from "../utils/useMentionAutocomplete";
 import MentionDropdown from "../components/ui/MentionDropdown";
-import MentionOverlay from "../components/ui/MentionOverlay";
 import RichContent from "../components/ui/RichContent";
 import PostPreviewModal from "../components/ui/PostPreviewModal";
 import { getErrorMessage } from "../utils/getErrorMessage";
@@ -163,10 +162,10 @@ function IconButton({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={`
-        flex items-center justify-center w-11 h-11 
+        flex items-center justify-center w-11 h-11
         transition-all duration-200 outline-none select-none
         focus-visible:ring-2 focus-visible:ring-[#8DBFC7]
-        ${className} 
+        ${className}
         ${
           selected
             ? "bg-[#C8E9E9]"
@@ -1018,14 +1017,11 @@ function QuestionCreate({
             {useMarkdown ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="relative">
-                <MentionOverlay
-                  text={markdownText}
-                  mode="textarea"
-                  scrollSourceRef={markdownMention.inputRef}
-                  knownTags={knownTags}
-                  className="rounded-[10px] px-3 py-3 text-gray-900 dark:text-gray-100"
-                  style={{ minHeight: MIN_DESC_HEIGHT }}
-                />
+                {/* Plain, visible textarea (no transparent-text MentionOverlay
+                    here): the overlay's text drifted out of line with the
+                    textarea's and the textarea's own text was transparent, so
+                    typed text was invisible or showed up doubled (KC-BUG-03/04).
+                    The side-by-side preview already renders the result. */}
                 <textarea
                   ref={markdownMention.inputRef}
                   value={markdownText}
@@ -1035,7 +1031,7 @@ function QuestionCreate({
                   }}
                   onKeyDown={(e) => markdownMention.handleKeyDown(e)}
                   placeholder="Write in Markdown... **bold**, _italic_, [links](https://...), lists, @mention someone, etc."
-                  className={`relative w-full rounded-[10px] px-3 py-3 border outline-none transition bg-white dark:bg-gray-800 text-transparent caret-gray-900 dark:caret-gray-100 placeholder:text-gray-400 no-scrollbar ${
+                  className={`relative w-full rounded-[10px] px-3 py-3 border outline-none transition bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 caret-gray-900 dark:caret-gray-100 placeholder:text-gray-400 ${
                     descriptionError ? "border-red-500" : "border-[#D1DBDD] dark:border-gray-600"
                   }`}
                   style={{ minHeight: MIN_DESC_HEIGHT }}
@@ -1387,7 +1383,7 @@ function QuestionCreate({
                     <span>
                       {" "}
                       ({(attachment.size / 1024 / 1024).toFixed(2)} MB){" "}
-                      
+
                     </span>
                   </div>
                   <button
