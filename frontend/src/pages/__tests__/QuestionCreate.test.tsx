@@ -70,3 +70,58 @@ describe("QuestionCreate - description validation", () => {
     expect(screen.queryByText(/description is required/i)).toBeNull();
   });
 });
+
+describe("QuestionCreate - switching between rich text and markdown", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem("theme", "light");
+    createQuestion.mockReset().mockResolvedValue(1);
+  });
+
+  it("doesn't carry the rich text editor's content into the markdown box", () => {
+    renderPage();
+    typeDescription("<p>typed in rich text</p>");
+    fireEvent.click(screen.getByRole("button", { name: "Markdown" }));
+
+    // the leftover paragraph sat above the textarea and pushed it down a line
+    const textarea = document.querySelector("textarea")!;
+    expect(textarea.parentElement!.querySelector("p")).toBeNull();
+    expect(screen.queryByText("typed in rich text")).toBeNull();
+  });
+
+  it("keeps the rich text when switching to markdown and back", () => {
+    renderPage();
+    typeDescription("<p>typed in rich text</p>");
+    fireEvent.click(screen.getByRole("button", { name: "Markdown" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rich Text" }));
+
+    const editable = document.getElementById("descriptionEditable")!;
+    expect(editable.innerHTML).toBe("<p>typed in rich text</p>");
+    expect(editable.getAttribute("contenteditable")).toBe("true");
+  });
+
+  it("saves the selected mode's content as the draft description after switching back", () => {
+    renderPage();
+    enterTitle("A real title");
+    typeDescription("<p>typed in rich text</p>");
+    fireEvent.click(screen.getByRole("button", { name: "Markdown" }));
+    fireEvent.change(document.querySelector("textarea")!, { target: { value: "**markdown**" } });
+    fireEvent.click(screen.getByRole("button", { name: "Rich Text" }));
+
+    // the draft (and Post) read the shared description, so it has to follow the mode
+    const draft = JSON.parse(localStorage.getItem("keelcompass_question_draft") ?? "{}");
+    expect(draft).toMatchObject({ useMarkdown: false, description: "<p>typed in rich text</p>" });
+  });
+
+  it("keeps the markdown text and none of the rich text after switching back and forth", () => {
+    renderPage();
+    typeDescription("<p>typed in rich text</p>");
+    fireEvent.click(screen.getByRole("button", { name: "Markdown" }));
+    fireEvent.change(document.querySelector("textarea")!, { target: { value: "**markdown**" } });
+    fireEvent.click(screen.getByRole("button", { name: "Rich Text" }));
+    fireEvent.click(screen.getByRole("button", { name: "Markdown" }));
+
+    expect(document.querySelector("textarea")!.value).toBe("**markdown**");
+    expect(screen.queryByText("typed in rich text")).toBeNull();
+  });
+});
