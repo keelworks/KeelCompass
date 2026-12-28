@@ -217,6 +217,8 @@ function QuestionCreate({
 
   /* Refs */
   const descriptionEditableRef = useRef<HTMLDivElement | null>(null);
+  // rich text html kept aside while the markdown editor is showing
+  const richTextHtmlRef = useRef("");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const formattingPanelRef = useRef<HTMLDivElement | null>(null);
   const formattingToggleRef = useRef<HTMLDivElement | null>(null);
@@ -511,6 +513,24 @@ function QuestionCreate({
       el.innerHTML = "<p><br></p>";
     }
   }, []);
+
+  // the rich text editor is remounted empty when coming back from markdown,
+  // so put back what was typed there before
+  useEffect(() => {
+    const el = descriptionEditableRef.current;
+    if (useMarkdown || !el || el.innerHTML) return;
+    el.innerHTML = richTextHtmlRef.current || "<p><br></p>";
+  }, [useMarkdown]);
+
+  const switchEditorMode = (toMarkdown: boolean) => {
+    if (toMarkdown === useMarkdown) return;
+    if (toMarkdown) {
+      richTextHtmlRef.current = descriptionEditableRef.current?.innerHTML ?? "";
+    }
+    // description is shared by both editors, so it follows the selected one
+    setDescription(toMarkdown ? markdownText : richTextHtmlRef.current);
+    setUseMarkdown(toMarkdown);
+  };
 
   /* ---------------- Draft Auto-Save ---------------- */
   useEffect(() => {
@@ -988,7 +1008,7 @@ function QuestionCreate({
                       <button
                         key={mode}
                         type="button"
-                        onClick={() => setUseMarkdown(isMarkdownMode)}
+                        onClick={() => switchEditorMode(isMarkdownMode)}
                         className={`px-3 py-1 text-xs font-medium rounded transition ${
                           useMarkdown === isMarkdownMode
                             ? "bg-white dark:bg-gray-900 text-brand-550 dark:text-teal-300 shadow-sm"
@@ -1014,8 +1034,10 @@ function QuestionCreate({
               Provide more details and context to help others answer.
             </p>
 
+            {/* keyed so React doesn't reuse the rich text box's div (and the
+                html typed into it) as the markdown editor's wrapper */}
             {useMarkdown ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div key="markdown-editor" className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="relative">
                 {/* Plain, visible textarea (no transparent-text MentionOverlay
                     here): the overlay's text drifted out of line with the
@@ -1055,6 +1077,7 @@ function QuestionCreate({
             ) : (
             /* WRAPPER (Resizable) */
             <div
+              key="rich-text-editor"
               ref={containerRef}
               className={`
                 group/desc relative rounded-[10px] border bg-white dark:bg-gray-800 transition
